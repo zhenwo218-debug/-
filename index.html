@@ -1,0 +1,3125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3500词 · 单词背诵</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e5e9f2;
+      --text: #182230;
+      --text-secondary: #5c6b7f;
+      --text-muted: #8a97a8;
+      --primary: #3b66f5;
+      --primary-hover: #2d55db;
+      --primary-soft: #eef2ff;
+      --known: #16a34a;
+      --known-hover: #15803d;
+      --known-soft: #ecfdf5;
+      --known-border: #bbf7d0;
+      --vague: #d97706;
+      --vague-hover: #b45309;
+      --vague-soft: #fffbeb;
+      --vague-border: #fde68a;
+      --unknown: #dc2626;
+      --unknown-hover: #b91c1c;
+      --unknown-soft: #fef2f2;
+      --unknown-border: #fecaca;
+      --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06);
+      --shadow-md: 0 10px 30px rgba(16, 24, 40, 0.07);
+      --shadow-lg: 0 20px 44px rgba(16, 24, 40, 0.10);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b66f5, #6366f1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(59, 102, 245, 0.28);
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text span {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: -2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+      border-color: #cfd7e6;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(59, 102, 245, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .btn-danger-ghost {
+      color: var(--unknown);
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--unknown-soft);
+      border-color: var(--unknown-border);
+    }
+
+    .btn-mistake {
+      background: var(--unknown-soft);
+      color: var(--unknown);
+      border-color: var(--unknown-border);
+    }
+
+    .btn-mistake:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 99px;
+      background: var(--unknown);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .badge-count.zero {
+      background: #cbd5e1;
+      color: #475569;
+    }
+
+    .mistake-count-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      margin-left: 6px;
+    }
+
+    .streak-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--known-soft);
+      color: var(--known);
+      margin-left: 6px;
+    }
+
+    .mistake-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #fff5f5, #fffbeb);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 22px;
+    }
+
+    .mistake-banner-info h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #991b1b;
+    }
+
+    .mistake-banner-info p {
+      font-size: 13px;
+      color: #7f1d1d;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Home View */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .resume-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--primary-soft);
+      border: 1px solid #c7d2fe;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 22px;
+    }
+
+    .resume-banner.show {
+      display: flex;
+    }
+
+    .resume-info {
+      font-size: 14px;
+      color: #1e3a8a;
+    }
+
+    .resume-info strong {
+      font-weight: 700;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .deck-card {
+      position: relative;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .deck-card:hover {
+      border-color: #b7c5f8;
+      background: #fff;
+    }
+
+    .deck-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 14px rgba(59, 102, 245, 0.12);
+    }
+
+    .deck-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      padding-right: 22px;
+    }
+
+    .deck-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .deck-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(59, 102, 245, 0.12);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .deck-badge.custom {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .deck-delete-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck-delete-btn:hover {
+      background: var(--unknown-soft);
+      color: var(--unknown);
+    }
+
+    .options-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      padding: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 24px;
+    }
+
+    .option-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: #e9edf5;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .select-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .select-input:focus {
+      border-color: var(--primary);
+    }
+
+    .start-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .start-btn-lg {
+      padding: 13px 32px;
+      font-size: 16px;
+      border-radius: 12px;
+    }
+
+    /* Study View */
+    .study-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .progress-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .live-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .pill.known { background: var(--known-soft); color: var(--known); }
+    .pill.vague { background: var(--vague-soft); color: var(--vague); }
+    .pill.unknown { background: var(--unknown-soft); color: var(--unknown); }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e4e8f2;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b66f5, #6366f1);
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .flashcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 44px 36px 36px;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+      transition: transform 0.18s ease;
+    }
+
+    .card-meta-tag {
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0;
+    }
+
+    .word-english {
+      font-size: clamp(36px, 6vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .phonetic-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .word-phonetic {
+      font-size: 18px;
+      color: var(--text-secondary);
+      font-family: "Segoe UI", "Lucida Sans Unicode", sans-serif;
+    }
+
+    .speak-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.15s;
+    }
+
+    .speak-btn:hover {
+      background: var(--primary-soft);
+      border-color: #c7d2fe;
+      transform: scale(1.06);
+    }
+
+    .meaning-box {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-top: 4px;
+      display: none;
+      animation: revealUp 0.2s ease;
+    }
+
+    .meaning-box.revealed {
+      display: block;
+    }
+
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .meaning-line {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .meaning-line + .meaning-line {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .card-actions {
+      margin-top: 28px;
+    }
+
+    .reveal-btn {
+      width: 100%;
+      max-width: 360px;
+      padding: 15px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 14px;
+    }
+
+    .judge-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .judge-grid.show {
+      display: grid;
+    }
+
+    .judge-btn {
+      padding: 15px 14px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.16s ease;
+    }
+
+    .judge-btn .icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .judge-btn .kbd {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.7;
+    }
+
+    .judge-btn.unknown {
+      background: var(--unknown-soft);
+      color: var(--unknown);
+      border-color: var(--unknown-border);
+    }
+
+    .judge-btn.unknown:hover {
+      background: var(--unknown);
+      color: #fff;
+      border-color: var(--unknown);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(220, 38, 38, 0.22);
+    }
+
+    .judge-btn.vague {
+      background: var(--vague-soft);
+      color: var(--vague);
+      border-color: var(--vague-border);
+    }
+
+    .judge-btn.vague:hover {
+      background: var(--vague);
+      color: #fff;
+      border-color: var(--vague);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(217, 119, 6, 0.22);
+    }
+
+    .judge-btn.known {
+      background: var(--known-soft);
+      color: var(--known);
+      border-color: var(--known-border);
+    }
+
+    .judge-btn.known:hover {
+      background: var(--known);
+      color: #fff;
+      border-color: var(--known);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(22, 163, 74, 0.22);
+    }
+
+    .study-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shortcut-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Stats View */
+    .stats-header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+    }
+
+    .stats-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .stats-title h2 {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .stats-title p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .mastery-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 12px 20px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .mastery-badge .num {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .mastery-badge .lbl {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      text-align: center;
+    }
+
+    .stat-card .val {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .stat-card .lbl {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .stat-card.known { background: var(--known-soft); border-color: var(--known-border); color: var(--known); }
+    .stat-card.vague { background: var(--vague-soft); border-color: var(--vague-border); color: var(--vague); }
+    .stat-card.unknown { background: var(--unknown-soft); border-color: var(--unknown-border); color: var(--unknown); }
+
+    .stats-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .word-list-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .word-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .word-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .word-table td {
+      padding: 12px;
+      border-bottom: 1px solid #f0f2f7;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .word-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .word-table tr:hover td {
+      background: #fafbfe;
+    }
+
+    .td-word {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .td-phonetic {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-tag.unknown { background: var(--unknown-soft); color: var(--unknown); border: 1px solid var(--unknown-border); }
+    .status-tag.vague { background: var(--vague-soft); color: var(--vague); border: 1px solid var(--vague-border); }
+    .status-tag.known { background: var(--known-soft); color: var(--known); border: 1px solid var(--known-border); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-soft);
+    }
+
+    .modal-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--surface-soft);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    .text-input, .textarea-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      background: #fff;
+    }
+
+    .text-input:focus, .textarea-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 102, 245, 0.12);
+    }
+
+    .textarea-input {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 14px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone p {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dropzone span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .preview-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+    }
+
+    .preview-list {
+      margin-top: 8px;
+      max-height: 130px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .preview-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 8px;
+      background: #fff;
+      border-radius: 6px;
+      border: 1px solid #eef0f6;
+    }
+
+    .search-input {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      width: 220px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #182230;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .hero-card, .flashcard, .stats-header-card, .word-list-card {
+        padding: 20px 16px;
+      }
+      .stat-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .judge-grid {
+        gap: 8px;
+      }
+      .judge-btn {
+        padding: 12px 6px;
+        font-size: 14px;
+      }
+      .td-phonetic {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHomeBtn" title="返回首页">
+        <div class="brand-icon">W</div>
+        <div class="brand-text">
+          <h1>3500词 · 单词背诵</h1>
+          <span>先看英文 · 再看释义 · 错词合并统计</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="openCloudSyncBtn">☁️ 云端词库</button>
+        <button class="btn btn-sm btn-mistake" id="openMistakeViewBtn">
+          🔥 错词记忆 <span class="badge-count zero" id="topbarMistakeBadge">0</span>
+        </button>
+        <button class="btn btn-sm" id="openBrowseBtn">📚 查看词库</button>
+        <button class="btn btn-sm btn-primary" id="openImportBtn">＋ 导入单词</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 首页 / 设置页 -->
+    <section id="homeView" class="view active">
+      <div class="hero-card">
+        <div class="hero-header">
+          <div>
+            <h2 class="hero-title">选择词库开始背诵</h2>
+            <p class="hero-sub">已自动录入你文件夹中「第一周」11张照片的全部 221 个单词，也随时支持导入新词库。</p>
+          </div>
+        </div>
+
+        <div id="resumeBanner" class="resume-banner">
+          <div class="resume-info" id="resumeText"></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm btn-primary" id="resumeBtn">继续上次背诵</button>
+            <button class="btn btn-sm" id="discardResumeBtn">清除进度</button>
+          </div>
+        </div>
+
+        <div id="homeMistakeBanner" class="mistake-banner" style="display:none;">
+          <div class="mistake-banner-info">
+            <h3 id="homeMistakeTitle">🔥 错词记忆本中有 0 个待攻克单词</h3>
+            <p id="homeMistakeSub">背诵时标记的「不认识」「不熟悉」会自动收入这里，学会后自动移出。</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" id="homeQuickMistakeStudyBtn">立即开始错词记忆</button>
+            <button class="btn btn-sm" id="homeManageMistakeBtn">管理错词本</button>
+          </div>
+        </div>
+
+        <span class="section-label">词库列表</span>
+        <div id="deckGrid" class="deck-grid"></div>
+
+        <div class="options-row">
+          <div class="option-group">
+            <label>出词顺序</label>
+            <div class="seg-control" id="orderControl">
+              <button class="seg-btn active" data-value="sequential">按书本顺序</button>
+              <button class="seg-btn" data-value="shuffle">随机乱序</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <label>本次背诵范围</label>
+            <select id="groupSelect" class="select-input"></select>
+          </div>
+
+          <div class="option-group">
+            <label>单词自动发音</label>
+            <div class="seg-control" id="speakControl">
+              <button class="seg-btn active" data-value="on">开启</button>
+              <button class="seg-btn" data-value="off">关闭</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-row">
+          <div style="font-size:13px; color:var(--text-secondary);" id="selectionSummary"></div>
+          <button class="btn btn-primary start-btn-lg" id="startStudyBtn">开始背诵 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 背诵页 -->
+    <section id="studyView" class="view">
+      <div class="study-topbar">
+        <div class="progress-info">
+          <button class="btn btn-sm" id="backHomeFromStudyBtn">← 首页</button>
+          <span id="studyDeckTitle"></span>
+          <span id="progressCounter" style="color:var(--primary);">1 / 20</span>
+        </div>
+        <div class="live-pills">
+          <span class="pill known" id="pillKnown">✓ 0</span>
+          <span class="pill vague" id="pillVague">不熟悉 0</span>
+          <span class="pill unknown" id="pillUnknown">✕ 0</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="flashcard" id="flashcard">
+        <div class="card-meta-tag" id="cardMetaTag">List 1 · P1</div>
+
+        <div class="card-body">
+          <div class="word-english" id="wordEnglish">broad</div>
+          <div class="phonetic-row">
+            <span class="word-phonetic" id="wordPhonetic">/brɔːd/</span>
+            <button class="speak-btn" id="speakBtn" title="朗读单词 (快捷键 R)">🔊</button>
+          </div>
+
+          <div class="meaning-box" id="meaningBox"></div>
+        </div>
+
+        <div class="card-actions">
+          <button class="btn btn-primary reveal-btn" id="revealBtn">显示释义 (空格键)</button>
+
+          <div class="judge-grid" id="judgeGrid">
+            <button class="judge-btn unknown" data-status="unknown">
+              <span class="icon">✕</span>
+              <span>不认识</span>
+              <span class="kbd">快捷键 1 / ←</span>
+            </button>
+            <button class="judge-btn vague" data-status="vague">
+              <span class="icon">△</span>
+              <span>不熟悉</span>
+              <span class="kbd">快捷键 2 / ↓</span>
+            </button>
+            <button class="judge-btn known" data-status="known">
+              <span class="icon">✓</span>
+              <span>认识</span>
+              <span class="kbd">快捷键 3 / →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="study-footer">
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" id="undoBtn" disabled>↩ 撤销上一个</button>
+          <button class="btn btn-sm" id="finishEarlyBtn">提前结束并统计</button>
+        </div>
+        <div class="shortcut-hint">提示：空格显示释义 · 1 不认识 · 2 不熟悉 · 3 认识 · R 发音</div>
+      </div>
+    </section>
+
+    <!-- 统计页 -->
+    <section id="statsView" class="view">
+      <div class="stats-header-card">
+        <div class="stats-top">
+          <div class="stats-title">
+            <h2>本轮背诵统计</h2>
+            <p id="statsSubtitle"></p>
+          </div>
+          <div class="mastery-badge">
+            <div class="num" id="masteryRate">0%</div>
+            <div class="lbl">认识掌握率</div>
+          </div>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="val" id="statTotal">0</div>
+            <div class="lbl">本轮已背</div>
+          </div>
+          <div class="stat-card known">
+            <div class="val" id="statKnown">0</div>
+            <div class="lbl">✓ 认识</div>
+          </div>
+          <div class="stat-card vague">
+            <div class="val" id="statVague">0</div>
+            <div class="lbl">△ 不熟悉</div>
+          </div>
+          <div class="stat-card unknown">
+            <div class="val" id="statUnknown">0</div>
+            <div class="lbl">✕ 不认识</div>
+          </div>
+        </div>
+
+        <div class="stats-actions">
+          <button class="btn btn-primary" id="reviewWeakBtn">🔁 只复习「不认识 + 不熟悉」</button>
+          <button class="btn btn-mistake" id="openMistakeFromStatsBtn">🔥 进入错词记忆本</button>
+          <button class="btn" id="copyWeakBtn">📋 复制错词表</button>
+          <button class="btn" id="exportWeakTxtBtn">💾 导出错词 (TXT)</button>
+          <button class="btn" id="restartRoundBtn">↻ 重背本轮</button>
+          <button class="btn" id="backHomeFromStatsBtn">返回首页</button>
+        </div>
+      </div>
+
+      <div class="word-list-card">
+        <div class="list-toolbar">
+          <div class="filter-tabs" id="statsFilterTabs">
+            <button class="tab-btn active" data-filter="weak">不认识 + 不熟悉 (<span id="cntWeak">0</span>)</button>
+            <button class="tab-btn" data-filter="unknown">仅不认识 (<span id="cntUnknown">0</span>)</button>
+            <button class="tab-btn" data-filter="vague">仅不熟悉 (<span id="cntVague">0</span>)</button>
+            <button class="tab-btn" data-filter="known">已认识 (<span id="cntKnown">0</span>)</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="word-table" id="statsTable">
+            <thead>
+              <tr>
+                <th style="width:28%;">单词</th>
+                <th style="width:54%;">释义</th>
+                <th style="width:18%;">掌握情况</th>
+              </tr>
+            </thead>
+            <tbody id="statsTableBody"></tbody>
+          </table>
+          <div id="statsEmpty" class="empty-state" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 错词记忆页 -->
+    <section id="mistakeView" class="view">
+      <div class="stats-header-card">
+        <div class="stats-top">
+          <div class="stats-title">
+            <h2>🔥 错词记忆本</h2>
+            <p>所有背诵中标记为「不认识」和「不熟悉」的单词都会自动永久保存在这里，方便反复强化记忆。</p>
+          </div>
+          <button class="btn btn-sm" id="backHomeFromMistakeBtn">← 返回首页</button>
+        </div>
+
+        <div class="stat-cards" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="stat-card">
+            <div class="val" id="mistakeStatTotal">0</div>
+            <div class="lbl">待攻克错词总计</div>
+          </div>
+          <div class="stat-card unknown">
+            <div class="val" id="mistakeStatUnknown">0</div>
+            <div class="lbl">✕ 不认识</div>
+          </div>
+          <div class="stat-card vague">
+            <div class="val" id="mistakeStatVague">0</div>
+            <div class="lbl">△ 不熟悉</div>
+          </div>
+        </div>
+
+        <div class="options-row" style="margin-bottom:18px;">
+          <div class="option-group">
+            <label>错词记忆排序</label>
+            <div class="seg-control" id="mistakeOrderControl">
+              <button class="seg-btn active" data-value="priority">错得多优先</button>
+              <button class="seg-btn" data-value="recent">最近出错优先</button>
+              <button class="seg-btn" data-value="shuffle">随机乱序</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <label>自动移出错词本条件</label>
+            <div class="seg-control" id="mistakeRuleControl">
+              <button class="seg-btn active" data-value="1">认识 1 次即移出</button>
+              <button class="seg-btn" data-value="2">连续认识 2 次移出</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-actions">
+          <button class="btn btn-primary" id="startMistakeStudyBtn">🔥 开始错词记忆</button>
+          <button class="btn" id="startUnknownOnlyBtn">仅复习「不认识」</button>
+          <button class="btn" id="exportMistakeTxtBtn">💾 导出错词本 (TXT)</button>
+          <button class="btn btn-danger-ghost" id="clearMistakesBtn">🗑 清空错词本</button>
+        </div>
+      </div>
+
+      <div class="word-list-card">
+        <div class="list-toolbar">
+          <div class="filter-tabs" id="mistakeFilterTabs">
+            <button class="tab-btn active" data-filter="all">全部错词 (<span id="mCntAll">0</span>)</button>
+            <button class="tab-btn" data-filter="unknown">不认识 (<span id="mCntUnknown">0</span>)</button>
+            <button class="tab-btn" data-filter="vague">不熟悉 (<span id="mCntVague">0</span>)</button>
+          </div>
+          <input type="text" id="mistakeSearchInput" class="search-input" placeholder="搜索错词或释义..." />
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="word-table" id="mistakeTable">
+            <thead>
+              <tr>
+                <th style="width:28%;">单词</th>
+                <th style="width:42%;">释义</th>
+                <th style="width:18%;">状态 / 次数</th>
+                <th style="width:12%;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="mistakeTableBody"></tbody>
+          </table>
+          <div id="mistakeEmpty" class="empty-state" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 导入单词弹窗 -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>导入自定义单词</h3>
+        <button class="modal-close" data-close="importModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>导入方式</label>
+          <div class="seg-control" id="importModeControl">
+            <button class="seg-btn active" data-value="new">新建词库</button>
+            <button class="seg-btn" data-value="append">追加到已有词库</button>
+          </div>
+        </div>
+
+        <div class="form-group" id="newDeckNameGroup">
+          <label for="importDeckName">词库名称</label>
+          <input type="text" id="importDeckName" class="text-input" placeholder="例如：第二周单词 / 易错高频词" />
+        </div>
+
+        <div class="form-group" id="appendDeckGroup" style="display:none;">
+          <label for="appendDeckSelect">选择目标词库</label>
+          <select id="appendDeckSelect" class="select-input"></select>
+        </div>
+
+        <div class="dropzone" id="fileDropzone">
+          <p>点击选择文件，或将 .txt / .md / .csv / .json 文件拖到这里</p>
+          <span>支持 Markdown 表格、每行一个单词，也支持下方直接粘贴文本</span>
+          <input type="file" id="importFileInput" accept=".txt,.csv,.json,.md,.markdown" style="display:none;" />
+        </div>
+
+        <div class="form-group">
+          <label for="importTextarea">粘贴单词内容（每行一个，支持空格 / Tab / 逗号 / 短横线分隔）</label>
+          <textarea id="importTextarea" class="textarea-input" placeholder="示例：
+abandon /əˈbændən/ vt. 放弃, 抛弃
+ability n. 能力; 才能
+achieve, vt. 实现, 达到
+active - adj. 积极的"></textarea>
+        </div>
+
+        <div class="preview-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>实时解析预览</strong>
+            <span id="importCountHint" style="color:var(--primary); font-weight:700;">已识别 0 个单词</span>
+          </div>
+          <div class="preview-list" id="importPreviewList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="importModal">取消</button>
+        <button class="btn btn-primary" id="confirmImportBtn">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 浏览词库弹窗 -->
+  <div class="modal-backdrop" id="browseModal">
+    <div class="modal" style="max-width:760px;">
+      <div class="modal-header">
+        <h3 id="browseModalTitle">词库预览</h3>
+        <button class="modal-close" data-close="browseModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <input type="text" id="browseSearchInput" class="search-input" placeholder="搜索英文或中文释义..." />
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" id="exportDeckTxtBtn">导出本词库 TXT</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="word-table">
+            <thead>
+              <tr>
+                <th style="width:8%;">#</th>
+                <th style="width:32%;">单词</th>
+                <th style="width:60%;">释义</th>
+              </tr>
+            </thead>
+            <tbody id="browseTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="browseModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 云端词库互通弹窗 -->
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal" style="max-width:620px;">
+      <div class="modal-header">
+        <h3>☁️ 云端词库互通（基于 GitHub Gist）</h3>
+        <button class="modal-close" data-close="cloudModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="preview-box" style="margin-bottom:16px;" id="cloudStatusBox">
+          尚未绑定云端词库。绑定后，在任意设备导入的词库可一键同步到 iPad 和其他人的网页中。
+        </div>
+
+        <div class="form-group">
+          <label for="cloudGistIdInput">共享词库 Gist ID（其他人/iPad 只需填此 ID 或打开分享链接即可免费同步，无需登录）</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="cloudGistIdInput" class="text-input" placeholder="例如：a1b2c3d4e5f6..." />
+            <button class="btn btn-primary" id="pullCloudBtn" style="white-space:nowrap;">⬇ 拉取词库</button>
+          </div>
+        </div>
+
+        <div class="form-group" id="shareLinkGroup" style="display:none;">
+          <label>专属互通链接（发给 iPad 或朋友，点开即自动同步最新词库）</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="cloudShareUrlInput" class="text-input" readonly />
+            <button class="btn" id="copyShareUrlBtn" style="white-space:nowrap;">📋 复制链接</button>
+          </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+
+        <div class="form-group">
+          <label for="cloudTokenInput">管理员 GitHub Token（仅上传/更新云端词库时需要，保存在本机浏览器）</label>
+          <input type="password" id="cloudTokenInput" class="text-input" placeholder="粘贴 GitHub Token（需勾选 gist 权限）" />
+          <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">
+            如何获取：GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → 勾选 <code>gist</code> 即可。
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="pushCloudBtn">☁️ 上传我的自定义词库到云端</button>
+          <button class="btn" id="createCloudGistBtn">✨ 创建新的云端词库</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="cloudModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="words.js"></script>
+  <script>
+    (function () {
+      const STORAGE_CUSTOM_DECKS = "vocab3500_custom_decks_v1";
+      const STORAGE_SESSION = "vocab3500_saved_session_v1";
+      const STORAGE_MISTAKES = "vocab3500_mistakes_v1";
+      const STORAGE_MISTAKE_SETTINGS = "vocab3500_mistake_settings_v1";
+      const STORAGE_CLOUD_CONFIG = "vocab3500_cloud_config_v1";
+      const STORAGE_CLOUD_DECKS = "vocab3500_cloud_decks_v1";
+      const DEFAULT_SHARED_GIST_ID = ""; // 部署并创建 Gist 后可填在此处作为全局默认互通词库
+
+      // State
+      let customDecks = loadCustomDecks();
+      let cloudConfig = loadCloudConfig(); // { gistId, token, lastSync }
+      let cloudDecks = loadCloudDecks();
+      let mistakes = loadMistakes(); // Map-like object keyed by lowercase word: { word, phonetic, meaning, list, page, lastStatus, wrongCount, streak, updatedAt }
+      let mistakeSettings = loadMistakeSettings(); // { order: 'priority'|'recent'|'shuffle', removeAfter: 1|2 }
+      let mistakeFilter = "all";
+      let selectedDeckId = (window.DEFAULT_WORDBOOKS && window.DEFAULT_WORDBOOKS[0]) ? window.DEFAULT_WORDBOOKS[0].id : "";
+      let orderMode = "sequential"; // sequential | shuffle
+      let autoSpeak = true;
+      let importMode = "new"; // new | append
+      let parsedImportWords = [];
+
+      // Active Study Session
+      let session = null;
+      // { deckId, deckName, isMistakeMode, queue: [...words], index: 0, revealed: false, results: [{...word, status, prevMistakeSnapshot}] }
+      let statsFilter = "weak";
+
+      // Elements
+      const homeView = document.getElementById("homeView");
+      const studyView = document.getElementById("studyView");
+      const statsView = document.getElementById("statsView");
+      const mistakeView = document.getElementById("mistakeView");
+      const deckGrid = document.getElementById("deckGrid");
+      const groupSelect = document.getElementById("groupSelect");
+      const selectionSummary = document.getElementById("selectionSummary");
+      const resumeBanner = document.getElementById("resumeBanner");
+      const resumeText = document.getElementById("resumeText");
+
+      // Utilities
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function loadCustomDecks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CUSTOM_DECKS);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCustomDecks() {
+        try {
+          localStorage.setItem(STORAGE_CUSTOM_DECKS, JSON.stringify(customDecks));
+        } catch (e) {
+          showToast("保存失败：浏览器本地存储空间不足");
+        }
+      }
+
+      function loadMistakes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_MISTAKES);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveMistakes() {
+        try {
+          localStorage.setItem(STORAGE_MISTAKES, JSON.stringify(mistakes));
+        } catch {}
+        updateMistakeBadges();
+      }
+
+      function loadMistakeSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_MISTAKE_SETTINGS);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return {
+            order: parsed.order || "priority",
+            removeAfter: parsed.removeAfter === 2 ? 2 : 1
+          };
+        } catch {
+          return { order: "priority", removeAfter: 1 };
+        }
+      }
+
+      function saveMistakeSettings() {
+        try {
+          localStorage.setItem(STORAGE_MISTAKE_SETTINGS, JSON.stringify(mistakeSettings));
+        } catch {}
+      }
+
+      function mistakeKey(word) {
+        return String(word || "").trim().toLowerCase();
+      }
+
+      function getMistakeList() {
+        return Object.values(mistakes);
+      }
+
+      function updateMistakeBadges() {
+        const list = getMistakeList();
+        const total = list.length;
+        const unknownCnt = list.filter((m) => m.lastStatus === "unknown").length;
+        const vagueCnt = list.filter((m) => m.lastStatus === "vague").length;
+
+        const badge = document.getElementById("topbarMistakeBadge");
+        if (badge) {
+          badge.textContent = total;
+          badge.classList.toggle("zero", total === 0);
+        }
+
+        const banner = document.getElementById("homeMistakeBanner");
+        if (banner) {
+          if (total > 0) {
+            banner.style.display = "flex";
+            document.getElementById("homeMistakeTitle").textContent = `🔥 错词记忆本中有 ${total} 个待攻克单词`;
+            document.getElementById("homeMistakeSub").textContent =
+              `其中不认识 ${unknownCnt} 词 · 不熟悉 ${vagueCnt} 词（错词记忆中${mistakeSettings.removeAfter === 2 ? "连续认识 2 次" : "认识 1 次"}自动移出）`;
+          } else {
+            banner.style.display = "none";
+          }
+        }
+      }
+
+      function recordMistakeResult(item, status, isMistakeMode) {
+        const key = mistakeKey(item.word);
+        if (!key) return null;
+        const prevSnapshot = mistakes[key] ? { ...mistakes[key] } : null;
+
+        if (status === "unknown" || status === "vague") {
+          const existing = mistakes[key];
+          mistakes[key] = {
+            word: item.word,
+            phonetic: item.phonetic || (existing && existing.phonetic) || "",
+            meaning: item.meaning || (existing && existing.meaning) || "",
+            list: item.list || (existing && existing.list) || "",
+            page: item.page || (existing && existing.page) || "",
+            lastStatus: status,
+            wrongCount: (existing ? existing.wrongCount : 0) + 1,
+            streak: 0,
+            updatedAt: Date.now()
+          };
+          saveMistakes();
+        } else if (status === "known" && isMistakeMode && mistakes[key]) {
+          const nextStreak = (mistakes[key].streak || 0) + 1;
+          if (nextStreak >= mistakeSettings.removeAfter) {
+            delete mistakes[key];
+            saveMistakes();
+            showToast(`「${item.word}」已掌握，移出错词记忆 ✓`);
+          } else {
+            mistakes[key] = {
+              ...mistakes[key],
+              streak: nextStreak,
+              updatedAt: Date.now()
+            };
+            saveMistakes();
+            showToast(`「${item.word}」连对 ${nextStreak}/${mistakeSettings.removeAfter}，再认识 1 次移出`);
+          }
+        }
+
+        return prevSnapshot;
+      }
+
+      function restoreMistakeSnapshot(word, snapshot) {
+        const key = mistakeKey(word);
+        if (!key) return;
+        if (snapshot) {
+          mistakes[key] = { ...snapshot };
+        } else {
+          delete mistakes[key];
+        }
+        saveMistakes();
+      }
+
+      function getAllDecks() {
+        const builtins = Array.isArray(window.DEFAULT_WORDBOOKS) ? window.DEFAULT_WORDBOOKS : [];
+        const customIds = new Set(customDecks.map((d) => d.id));
+        const visibleCloud = cloudDecks.filter((d) => !customIds.has(d.id));
+        return [...builtins, ...visibleCloud, ...customDecks];
+      }
+
+      function getDeckById(id) {
+        return getAllDecks().find((d) => d.id === id) || getAllDecks()[0];
+      }
+
+      function speakWord(word) {
+        if (!word || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(word);
+          utter.lang = "en-US";
+          utter.rate = 0.92;
+          window.speechSynthesis.speak(utter);
+        } catch {}
+      }
+
+      function switchView(viewName) {
+        [homeView, studyView, statsView, mistakeView].forEach((v) => v.classList.remove("active"));
+        if (viewName === "home") {
+          homeView.classList.add("active");
+          renderHome();
+        } else if (viewName === "study") {
+          studyView.classList.add("active");
+        } else if (viewName === "stats") {
+          statsView.classList.add("active");
+        } else if (viewName === "mistakes") {
+          mistakeView.classList.add("active");
+          renderMistakeView();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Home rendering
+      function renderHome() {
+        const decks = getAllDecks();
+        if (!decks.some((d) => d.id === selectedDeckId) && decks.length > 0) {
+          selectedDeckId = decks[0].id;
+        }
+
+        // Saved session check
+        const saved = loadSavedSession();
+        if (saved && saved.queue && saved.index < saved.queue.length) {
+          resumeBanner.classList.add("show");
+          resumeText.innerHTML = `上次未完成：<strong>${escapeHtml(saved.deckName)}</strong>（已背 ${saved.index} / ${saved.queue.length} 词）`;
+        } else {
+          resumeBanner.classList.remove("show");
+        }
+
+        deckGrid.innerHTML = "";
+        decks.forEach((deck) => {
+          const card = document.createElement("div");
+          card.className = "deck-card" + (deck.id === selectedDeckId ? " selected" : "");
+          card.innerHTML = `
+            <div class="deck-name">${escapeHtml(deck.name)}</div>
+            <div class="deck-meta">
+              <span>${deck.words.length} 词</span>
+              <span class="deck-badge ${deck.builtin ? "" : "custom"}">${deck.builtin ? "内置" : (deck.cloud ? "☁️ 云端" : "自定义")}</span>
+            </div>
+            ${deck.builtin || deck.cloud ? "" : `<button class="deck-delete-btn" title="删除词库" data-del="${deck.id}">✕</button>`}
+          `;
+          card.addEventListener("click", (e) => {
+            if (e.target.closest("[data-del]")) return;
+            selectedDeckId = deck.id;
+            renderHome();
+          });
+          const delBtn = card.querySelector("[data-del]");
+          if (delBtn) {
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (confirm(`确定要删除自定义词库「${deck.name}」吗？`)) {
+                customDecks = customDecks.filter((d) => d.id !== deck.id);
+                saveCustomDecks();
+                renderHome();
+                showToast("已删除词库");
+              }
+            });
+          }
+          deckGrid.appendChild(card);
+        });
+
+        renderGroupOptions();
+        updateMistakeBadges();
+      }
+
+      function renderGroupOptions() {
+        const deck = getDeckById(selectedDeckId);
+        if (!deck) return;
+        const total = deck.words.length;
+        const prevVal = groupSelect.value;
+
+        const options = [{ value: "all", label: `全部单词（共 ${total} 词）` }];
+        if (total > 30) {
+          const step = 30;
+          for (let i = 0; i < total; i += step) {
+            const end = Math.min(i + step, total);
+            const gIdx = Math.floor(i / step) + 1;
+            options.push({
+              value: `${i}-${end}`,
+              label: `第 ${gIdx} 组（第 ${i + 1} - ${end} 词，共 ${end - i} 词）`
+            });
+          }
+        }
+        if (total > 50) {
+          const step = 50;
+          for (let i = 0; i < total; i += step) {
+            const end = Math.min(i + step, total);
+            const gIdx = Math.floor(i / step) + 1;
+            options.push({
+              value: `50:${i}-${end}`,
+              label: `50词分组 · 第 ${gIdx} 组（${i + 1} - ${end}）`
+            });
+          }
+        }
+
+        groupSelect.innerHTML = options.map((o) => `<option value="${o.value}">${o.label}</option>`).join("");
+        if (options.some((o) => o.value === prevVal)) {
+          groupSelect.value = prevVal;
+        }
+        updateSelectionSummary();
+      }
+
+      function getSelectedWords() {
+        const deck = getDeckById(selectedDeckId);
+        if (!deck) return [];
+        const val = groupSelect.value || "all";
+        let words = [...deck.words];
+        if (val !== "all") {
+          const rangeStr = val.includes(":") ? val.split(":")[1] : val;
+          const [start, end] = rangeStr.split("-").map(Number);
+          words = words.slice(start, end);
+        }
+        return words;
+      }
+
+      function updateSelectionSummary() {
+        const deck = getDeckById(selectedDeckId);
+        if (!deck) return;
+        const count = getSelectedWords().length;
+        selectionSummary.textContent = `当前选择：${deck.name} · 共 ${count} 个单词（${orderMode === "shuffle" ? "随机乱序" : "按顺序"}）`;
+      }
+
+      // Study logic
+      function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function saveSession() {
+        if (!session) return;
+        try {
+          localStorage.setItem(STORAGE_SESSION, JSON.stringify(session));
+        } catch {}
+      }
+
+      function loadSavedSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_SESSION);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function clearSavedSession() {
+        localStorage.removeItem(STORAGE_SESSION);
+      }
+
+      function startSession(words, deckName, deckId, opts = {}) {
+        if (!words || words.length === 0) {
+          showToast("当前词库没有可背诵的单词");
+          return;
+        }
+        const shouldShuffle = typeof opts.shuffle === "boolean" ? opts.shuffle : (orderMode === "shuffle");
+        const queue = shouldShuffle ? shuffleArray(words) : [...words];
+        session = {
+          deckId: deckId || selectedDeckId,
+          deckName: deckName || "单词背诵",
+          isMistakeMode: Boolean(opts.isMistakeMode),
+          queue,
+          index: 0,
+          revealed: false,
+          results: []
+        };
+        saveSession();
+        switchView("study");
+        renderStudyCard();
+      }
+
+      function renderStudyCard() {
+        if (!session) return;
+        if (session.index >= session.queue.length) {
+          finishSession();
+          return;
+        }
+
+        const item = session.queue[session.index];
+        const total = session.queue.length;
+        const doneCount = session.results.length;
+
+        document.getElementById("studyDeckTitle").textContent = session.deckName;
+        document.getElementById("progressCounter").textContent = `${session.index + 1} / ${total}`;
+        document.getElementById("progressFill").style.width = `${(doneCount / total) * 100}%`;
+
+        const knownCount = session.results.filter((r) => r.status === "known").length;
+        const vagueCount = session.results.filter((r) => r.status === "vague").length;
+        const unknownCount = session.results.filter((r) => r.status === "unknown").length;
+
+        document.getElementById("pillKnown").textContent = `✓ ${knownCount}`;
+        document.getElementById("pillVague").textContent = `不熟悉 ${vagueCount}`;
+        document.getElementById("pillUnknown").textContent = `✕ ${unknownCount}`;
+
+        const metaTag = document.getElementById("cardMetaTag");
+        const mistakeEntry = mistakes[mistakeKey(item.word)];
+        if (session.isMistakeMode && mistakeEntry) {
+          metaTag.style.display = "inline-block";
+          const statusTxt = mistakeEntry.lastStatus === "unknown" ? "不认识" : "不熟悉";
+          const streakTxt = mistakeSettings.removeAfter === 2 ? ` · 连对 ${mistakeEntry.streak || 0}/2` : "";
+          metaTag.textContent = `错词记忆 · ${statusTxt} · 错 ${mistakeEntry.wrongCount} 次${streakTxt}`;
+        } else if (item.list || item.page) {
+          metaTag.style.display = "inline-block";
+          metaTag.textContent = [item.list, item.page ? `P${item.page}` : ""].filter(Boolean).join(" · ");
+        } else {
+          metaTag.style.display = "none";
+        }
+
+        document.getElementById("wordEnglish").textContent = item.word;
+        const phoneticEl = document.getElementById("wordPhonetic");
+        phoneticEl.textContent = item.phonetic || "";
+        phoneticEl.style.display = item.phonetic ? "inline" : "none";
+
+        const meaningBox = document.getElementById("meaningBox");
+        const parts = String(item.meaning || "（暂无释义）").split("‖").map((s) => s.trim()).filter(Boolean);
+        meaningBox.innerHTML = parts.map((p) => `<div class="meaning-line">${escapeHtml(p)}</div>`).join("");
+
+        const revealBtn = document.getElementById("revealBtn");
+        const judgeGrid = document.getElementById("judgeGrid");
+
+        if (session.revealed) {
+          meaningBox.classList.add("revealed");
+          revealBtn.style.display = "none";
+          judgeGrid.classList.add("show");
+        } else {
+          meaningBox.classList.remove("revealed");
+          revealBtn.style.display = "inline-flex";
+          judgeGrid.classList.remove("show");
+          if (autoSpeak) {
+            speakWord(item.word);
+          }
+        }
+
+        document.getElementById("undoBtn").disabled = session.results.length === 0;
+      }
+
+      function revealMeaning() {
+        if (!session || session.revealed) return;
+        session.revealed = true;
+        renderStudyCard();
+      }
+
+      function judgeCurrent(status) {
+        if (!session || !session.revealed) return;
+        const item = session.queue[session.index];
+        const prevMistakeSnapshot = recordMistakeResult(item, status, session.isMistakeMode);
+        session.results.push({ ...item, status, prevMistakeSnapshot });
+        session.index += 1;
+        session.revealed = false;
+        saveSession();
+        renderStudyCard();
+      }
+
+      function undoLast() {
+        if (!session || session.results.length === 0) return;
+        const last = session.results.pop();
+        if (last) {
+          restoreMistakeSnapshot(last.word, last.prevMistakeSnapshot);
+        }
+        session.index = Math.max(0, session.index - 1);
+        session.revealed = false;
+        saveSession();
+        renderStudyCard();
+        showToast("已撤销上一个单词");
+      }
+
+      function finishSession() {
+        clearSavedSession();
+        statsFilter = "weak";
+        renderStats();
+        switchView("stats");
+      }
+
+      // Stats rendering
+      function renderStats() {
+        if (!session) return;
+        const results = session.results;
+        const total = results.length;
+        const known = results.filter((r) => r.status === "known");
+        const vague = results.filter((r) => r.status === "vague");
+        const unknown = results.filter((r) => r.status === "unknown");
+        // 不认识排在前面，不熟悉紧随其后，合并到一起
+        const weak = [...unknown, ...vague];
+
+        const rate = total > 0 ? Math.round((known.length / total) * 100) : 0;
+
+        document.getElementById("statsSubtitle").textContent =
+          `${session.deckName} · 共背诵 ${total} 词，其中 ${weak.length} 词需要重点复习（不认识 ${unknown.length} + 不熟悉 ${vague.length}）`;
+        document.getElementById("masteryRate").textContent = `${rate}%`;
+        document.getElementById("statTotal").textContent = total;
+        document.getElementById("statKnown").textContent = known.length;
+        document.getElementById("statVague").textContent = vague.length;
+        document.getElementById("statUnknown").textContent = unknown.length;
+
+        document.getElementById("cntWeak").textContent = weak.length;
+        document.getElementById("cntUnknown").textContent = unknown.length;
+        document.getElementById("cntVague").textContent = vague.length;
+        document.getElementById("cntKnown").textContent = known.length;
+
+        const reviewBtn = document.getElementById("reviewWeakBtn");
+        if (weak.length > 0) {
+          reviewBtn.disabled = false;
+          reviewBtn.textContent = `🔁 只复习「不认识 + 不熟悉」(${weak.length} 词)`;
+        } else {
+          reviewBtn.disabled = true;
+          reviewBtn.textContent = "🎉 全部已认识！无需复习";
+        }
+
+        // Update filter tab active state
+        document.querySelectorAll("#statsFilterTabs .tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.filter === statsFilter);
+        });
+
+        let list = weak;
+        if (statsFilter === "unknown") list = unknown;
+        else if (statsFilter === "vague") list = vague;
+        else if (statsFilter === "known") list = known;
+
+        const tbody = document.getElementById("statsTableBody");
+        const emptyEl = document.getElementById("statsEmpty");
+        const tableEl = document.getElementById("statsTable");
+
+        if (list.length === 0) {
+          tableEl.style.display = "none";
+          emptyEl.style.display = "block";
+          emptyEl.textContent = statsFilter === "weak" ? "太棒了！本轮没有不认识或不熟悉的单词 🎉" : "该分类下暂无单词";
+          return;
+        }
+
+        tableEl.style.display = "table";
+        emptyEl.style.display = "none";
+
+        const labelMap = {
+          unknown: { text: "✕ 不认识", cls: "unknown" },
+          vague: { text: "△ 不熟悉", cls: "vague" },
+          known: { text: "✓ 认识", cls: "known" }
+        };
+
+        tbody.innerHTML = list.map((item) => {
+          const st = labelMap[item.status];
+          return `
+            <tr>
+              <td>
+                <div class="td-word">
+                  <button class="speak-btn" style="width:28px;height:28px;font-size:13px;" data-speak="${escapeHtml(item.word)}" title="发音">🔊</button>
+                  <span>${escapeHtml(item.word)}</span>
+                  ${item.phonetic ? `<span class="td-phonetic">${escapeHtml(item.phonetic)}</span>` : ""}
+                </div>
+              </td>
+              <td>${escapeHtml(item.meaning)}</td>
+              <td><span class="status-tag ${st.cls}">${st.text}</span></td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("[data-speak]").forEach((btn) => {
+          btn.addEventListener("click", () => speakWord(btn.dataset.speak));
+        });
+      }
+
+      // Import Parser
+      function stripMdInline(str) {
+        return String(str || "")
+          .replace(/`([^`]*)`/g, "$1")
+          .replace(/\*\*([^*]*)\*\*/g, "$1")
+          .replace(/\*([^*]*)\*/g, "$1")
+          .trim();
+      }
+
+      function isValidEnglishWord(str) {
+        const s = (str || "").trim();
+        if (!s || !/[A-Za-z]/.test(s)) return false;
+        // Exclude pure punctuation, markdown table/hr markers, or long prose sentences
+        if (/^[-=*_~`|\\\/.,:;!?#>\s]+$/.test(s)) return false;
+        if (/[^\x20-\x7E\u2018\u2019\u201C\u201D]/.test(s)) return false;
+        if (s.split(/\s+/).length > 6) return false;
+        return true;
+      }
+
+      function parseMarkdownTableRow(line) {
+        let s = line.trim();
+        if (s.startsWith("|")) s = s.slice(1);
+        if (s.endsWith("|")) s = s.slice(0, -1);
+        return s.split("|").map((c) => stripMdInline(c.trim()));
+      }
+
+      function isMarkdownSeparatorRow(cells) {
+        return cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c.trim()) || c.trim() === "");
+      }
+
+      function detectMdTableColumns(cells) {
+        const idx = { word: -1, phonetic: -1, pos: -1, meaning: -1, context: -1 };
+        let matched = 0;
+        cells.forEach((raw, i) => {
+          const c = raw.trim().toLowerCase();
+          if (/^(词\/短语|单词|词汇|词|短语|word|phrase|english|term)$/.test(c)) {
+            idx.word = i; matched++;
+          } else if (/^(音标|phonetic|ipa)$/.test(c)) {
+            idx.phonetic = i; matched++;
+          } else if (/^(词性|pos|part of speech)$/.test(c)) {
+            idx.pos = i; matched++;
+          } else if (/^(释义|中文|意思|含义|翻译|meaning|definition|cn|zh)$/.test(c)) {
+            idx.meaning = i; matched++;
+          } else if (/^(原文语境|语境|例句|句子|context|example|sentence)$/.test(c)) {
+            idx.context = i; matched++;
+          } else if (/^(#|序号|题|项|题号|选项|no\.?)$/.test(c)) {
+            matched++;
+          }
+        });
+        return matched >= 2 && idx.word !== -1 ? idx : null;
+      }
+
+      function parseWordsFromText(text) {
+        const trimmed = (text || "").trim();
+        if (!trimmed) return [];
+
+        // Try JSON array first
+        if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+          try {
+            const data = JSON.parse(trimmed);
+            const arr = Array.isArray(data) ? data : (Array.isArray(data.words) ? data.words : []);
+            return arr
+              .filter((x) => x && (x.word || x.en || x.english))
+              .map((x) => ({
+                word: String(x.word || x.en || x.english).trim(),
+                phonetic: String(x.phonetic || x.ipa || "").trim(),
+                meaning: String(x.meaning || x.cn || x.zh || x.definition || "").trim() || "（暂无释义）"
+              }));
+          } catch {}
+        }
+
+        const lines = trimmed.split(/\r?\n/);
+        const results = [];
+        let tableCols = null;
+        let inCodeBlock = false;
+
+        for (let rawLine of lines) {
+          let line = rawLine.trim();
+          if (!line) {
+            tableCols = null;
+            continue;
+          }
+
+          // Toggle fenced code blocks
+          if (/^```/.test(line)) {
+            inCodeBlock = !inCodeBlock;
+            continue;
+          }
+          if (inCodeBlock) continue;
+
+          // Handle Markdown table rows (contain "|")
+          if (line.includes("|") && (line.startsWith("|") || line.split("|").length >= 3)) {
+            const cells = parseMarkdownTableRow(line);
+            if (isMarkdownSeparatorRow(cells)) continue;
+
+            const headerCols = detectMdTableColumns(cells);
+            if (headerCols) {
+              tableCols = headerCols;
+              continue;
+            }
+
+            let w = "";
+            let ph = "";
+            let pos = "";
+            let mean = "";
+            let ctx = "";
+
+            if (tableCols) {
+              w = (cells[tableCols.word] || "").trim();
+              if (tableCols.phonetic !== -1) ph = (cells[tableCols.phonetic] || "").trim();
+              if (tableCols.pos !== -1) pos = (cells[tableCols.pos] || "").trim();
+              if (tableCols.meaning !== -1) mean = (cells[tableCols.meaning] || "").trim();
+              if (tableCols.context !== -1) ctx = (cells[tableCols.context] || "").trim();
+            } else {
+              // Fallback for headerless markdown tables: find first valid English word cell (skipping single-letter options A/B/C/D if another word exists)
+              const candidates = cells
+                .map((c, i) => ({ c: c.trim(), i }))
+                .filter((x) => isValidEnglishWord(x.c));
+              if (candidates.length > 0) {
+                const picked = candidates.find((x) => x.c.length > 1) || candidates[0];
+                w = picked.c;
+                const rest = cells.filter((_, i) => i !== picked.i && !/^\d+$/.test(_.trim()) && !/^[A-D]$/i.test(_.trim()));
+                mean = rest.join(" ").trim();
+              }
+            }
+
+            if (isValidEnglishWord(w)) {
+              let fullMeaning = [pos, mean].filter(Boolean).join(" ").trim();
+              if (ctx) {
+                fullMeaning = fullMeaning ? `${fullMeaning} ‖ 例：${ctx}` : `例：${ctx}`;
+              }
+              results.push({
+                word: w,
+                phonetic: ph,
+                meaning: fullMeaning || "（暂无释义）"
+              });
+            }
+            continue;
+          }
+
+          tableCols = null;
+
+          // Skip Markdown headings (# ...), blockquotes (> ...), horizontal rules (--- / *** / ___), and bold metadata lines (**xxx**：...)
+          if (/^#{1,6}\s+/.test(line)) continue;
+          if (/^>/.test(line)) continue;
+          if (/^[-*_]{3,}$/.test(line.replace(/\s+/g, ""))) continue;
+          if (/^\*\*[^*]+\*\*\s*[：:]/.test(line)) continue;
+
+          // Remove leading bullet/number like "1. " or "□ "
+          line = line.replace(/^(\d+[\.\)、]\s*|[-*•□]\s*)/, "").trim();
+          line = stripMdInline(line);
+          if (!line) continue;
+
+          // Skip CSV header
+          if (/^(word|english|单词)[,\t]/i.test(line)) continue;
+
+          let word = "";
+          let phonetic = "";
+          let meaning = "";
+
+          // Pattern 1: Tab-separated
+          if (line.includes("\t")) {
+            const cols = line.split("\t").map((s) => s.trim()).filter(Boolean);
+            word = cols[0] || "";
+            if (cols.length >= 3 && /^\/.*\/$|^\[.*\]$/.test(cols[1])) {
+              phonetic = cols[1];
+              meaning = cols.slice(2).join(" ");
+            } else {
+              meaning = cols.slice(1).join(" ");
+            }
+          }
+          // Pattern 2: Has phonetic like /.../
+          else if (/^([A-Za-z][A-Za-z\s'-]*?)\s+(\/[^\/]+\/)\s*(.*)$/.test(line)) {
+            const m = line.match(/^([A-Za-z][A-Za-z\s'-]*?)\s+(\/[^\/]+\/)\s*(.*)$/);
+            word = m[1].trim();
+            phonetic = m[2].trim();
+            meaning = m[3].trim();
+          }
+          // Pattern 3: Delimited by comma, dash, colon
+          else if (/^([A-Za-z][A-Za-z\s'-]*?)\s*[,，\-–—:：]\s*(.+)$/.test(line)) {
+            const m = line.match(/^([A-Za-z][A-Za-z\s'-]*?)\s*[,，\-–—:：]\s*(.+)$/);
+            word = m[1].trim();
+            meaning = m[2].trim();
+          }
+          // Pattern 4: Space-separated (English word/phrase followed by part-of-speech or Chinese)
+          else if (/^([A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z'-]+)?)\s+((?:n\.|v\.|vt\.|vi\.|adj\.|adv\.|prep\.|conj\.|pron\.|int\.|art\.|num\.|link\.).*|[\u4e00-\u9fa5（(【\[].*)$/i.test(line)) {
+            const m = line.match(/^([A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z'-]+)?)\s+((?:n\.|v\.|vt\.|vi\.|adj\.|adv\.|prep\.|conj\.|pron\.|int\.|art\.|num\.|link\.).*|[\u4e00-\u9fa5（(【\[].*)$/i);
+            word = m[1].trim();
+            meaning = m[2].trim();
+          }
+          // Pattern 5: Fallback first space
+          else if (line.includes(" ")) {
+            const idx = line.indexOf(" ");
+            word = line.slice(0, idx).trim();
+            meaning = line.slice(idx + 1).trim();
+          } else {
+            word = line;
+            meaning = "（暂无释义）";
+          }
+
+          if (isValidEnglishWord(word)) {
+            results.push({
+              word,
+              phonetic,
+              meaning: meaning || "（暂无释义）"
+            });
+          }
+        }
+        return results;
+      }
+
+      function updateImportPreview() {
+        const text = document.getElementById("importTextarea").value;
+        parsedImportWords = parseWordsFromText(text);
+        document.getElementById("importCountHint").textContent = `已识别 ${parsedImportWords.length} 个单词`;
+
+        const previewEl = document.getElementById("importPreviewList");
+        if (parsedImportWords.length === 0) {
+          previewEl.innerHTML = `<div style="color:var(--text-muted); padding:6px 0;">在上方粘贴或拖入文件后，这里会实时显示解析结果</div>`;
+          return;
+        }
+        const slice = parsedImportWords.slice(0, 12);
+        previewEl.innerHTML = slice.map((w) => `
+          <div class="preview-item">
+            <span><strong>${escapeHtml(w.word)}</strong> <span style="color:var(--text-muted);">${escapeHtml(w.phonetic)}</span></span>
+            <span style="color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:55%;">${escapeHtml(w.meaning)}</span>
+          </div>
+        `).join("") + (parsedImportWords.length > 12 ? `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding-top:4px;">…… 还有 ${parsedImportWords.length - 12} 个单词</div>` : "");
+      }
+
+      function downloadText(filename, content) {
+        const blob = new Blob(["\ufeff" + content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      // Browse Modal
+      function renderBrowseTable(filterStr = "") {
+        const deck = getDeckById(selectedDeckId);
+        if (!deck) return;
+        document.getElementById("browseModalTitle").textContent = `${deck.name}（共 ${deck.words.length} 词）`;
+        const q = filterStr.trim().toLowerCase();
+        const words = q
+          ? deck.words.filter((w) => w.word.toLowerCase().includes(q) || (w.meaning || "").toLowerCase().includes(q))
+          : deck.words;
+
+        const tbody = document.getElementById("browseTableBody");
+        tbody.innerHTML = words.map((w, idx) => `
+          <tr>
+            <td style="color:var(--text-muted);">${idx + 1}</td>
+            <td>
+              <div class="td-word">
+                <button class="speak-btn" style="width:26px;height:26px;font-size:12px;" data-speak="${escapeHtml(w.word)}">🔊</button>
+                <span>${escapeHtml(w.word)}</span>
+                ${w.phonetic ? `<span class="td-phonetic">${escapeHtml(w.phonetic)}</span>` : ""}
+              </div>
+            </td>
+            <td>${escapeHtml(w.meaning)}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="3" class="empty-state">未找到匹配的单词</td></tr>`;
+
+        tbody.querySelectorAll("[data-speak]").forEach((btn) => {
+          btn.addEventListener("click", () => speakWord(btn.dataset.speak));
+        });
+      }
+
+      // Event Bindings
+      document.getElementById("brandHomeBtn").addEventListener("click", () => switchView("home"));
+
+      // Segmented controls
+      document.querySelectorAll("#orderControl .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#orderControl .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          orderMode = btn.dataset.value;
+          updateSelectionSummary();
+        });
+      });
+
+      document.querySelectorAll("#speakControl .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#speakControl .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          autoSpeak = btn.dataset.value === "on";
+        });
+      });
+
+      groupSelect.addEventListener("change", updateSelectionSummary);
+
+      document.getElementById("startStudyBtn").addEventListener("click", () => {
+        const deck = getDeckById(selectedDeckId);
+        const words = getSelectedWords();
+        startSession(words, deck ? deck.name : "单词背诵", deck ? deck.id : "");
+      });
+
+      document.getElementById("resumeBtn").addEventListener("click", () => {
+        const saved = loadSavedSession();
+        if (saved && saved.queue && saved.index < saved.queue.length) {
+          session = saved;
+          switchView("study");
+          renderStudyCard();
+        }
+      });
+
+      document.getElementById("discardResumeBtn").addEventListener("click", () => {
+        clearSavedSession();
+        renderHome();
+        showToast("已清除上次未完成的进度");
+      });
+
+      // Study events
+      document.getElementById("backHomeFromStudyBtn").addEventListener("click", () => switchView("home"));
+      document.getElementById("speakBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (session && session.queue[session.index]) {
+          speakWord(session.queue[session.index].word);
+        }
+      });
+      document.getElementById("revealBtn").addEventListener("click", revealMeaning);
+      document.querySelectorAll("#judgeGrid .judge-btn").forEach((btn) => {
+        btn.addEventListener("click", () => judgeCurrent(btn.dataset.status));
+      });
+      document.getElementById("undoBtn").addEventListener("click", undoLast);
+      document.getElementById("finishEarlyBtn").addEventListener("click", () => {
+        if (!session || session.results.length === 0) {
+          showToast("你还没有标记任何单词哦");
+          return;
+        }
+        finishSession();
+      });
+
+      // Keyboard shortcuts in study mode
+      document.addEventListener("keydown", (e) => {
+        if (!studyView.classList.contains("active")) return;
+        if (document.querySelector(".modal-backdrop.open")) return;
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+        if (e.code === "Space" || e.code === "Enter") {
+          if (!session.revealed) {
+            e.preventDefault();
+            revealMeaning();
+          }
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          if (session && session.queue[session.index]) speakWord(session.queue[session.index].word);
+        } else if (session && session.revealed) {
+          if (e.key === "1" || e.code === "ArrowLeft") {
+            e.preventDefault();
+            judgeCurrent("unknown");
+          } else if (e.key === "2" || e.code === "ArrowDown") {
+            e.preventDefault();
+            judgeCurrent("vague");
+          } else if (e.key === "3" || e.code === "ArrowRight") {
+            e.preventDefault();
+            judgeCurrent("known");
+          }
+        }
+      });
+
+      // Stats events
+      document.querySelectorAll("#statsFilterTabs .tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          statsFilter = btn.dataset.filter;
+          renderStats();
+        });
+      });
+
+      document.getElementById("reviewWeakBtn").addEventListener("click", () => {
+        if (!session) return;
+        const weak = session.results.filter((r) => r.status === "unknown" || r.status === "vague");
+        if (weak.length === 0) return;
+        startSession(weak, `${session.deckName} · 错词复习`, session.deckId, { isMistakeMode: true });
+      });
+
+      document.getElementById("openMistakeFromStatsBtn").addEventListener("click", () => switchView("mistakes"));
+
+      document.getElementById("copyWeakBtn").addEventListener("click", async () => {
+        if (!session) return;
+        const weak = session.results.filter((r) => r.status === "unknown" || r.status === "vague");
+        if (weak.length === 0) {
+          showToast("没有需要复制的错词");
+          return;
+        }
+        const text = weak.map((w) => `${w.word}\t${w.phonetic || ""}\t${w.meaning}\t[${w.status === "unknown" ? "不认识" : "不熟悉"}]`).join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`已复制 ${weak.length} 个不认识/不熟悉的单词`);
+        } catch {
+          downloadText("错词表.txt", text);
+          showToast("已为你下载错词表.txt");
+        }
+      });
+
+      document.getElementById("exportWeakTxtBtn").addEventListener("click", () => {
+        if (!session) return;
+        const weak = session.results.filter((r) => r.status === "unknown" || r.status === "vague");
+        if (weak.length === 0) {
+          showToast("没有需要导出的错词");
+          return;
+        }
+        const text = weak.map((w) => `${w.word}\t${w.phonetic || ""}\t${w.meaning}`).join("\n");
+        downloadText(`错词本_${new Date().toISOString().slice(0, 10)}.txt`, text);
+        showToast(`已导出 ${weak.length} 个单词`);
+      });
+
+      document.getElementById("restartRoundBtn").addEventListener("click", () => {
+        if (!session) return;
+        startSession(session.queue, session.deckName, session.deckId);
+      });
+
+      document.getElementById("backHomeFromStatsBtn").addEventListener("click", () => switchView("home"));
+
+      // Modal close
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+        bg.addEventListener("click", (e) => {
+          if (e.target === bg) bg.classList.remove("open");
+        });
+      });
+
+      // Import modal logic
+      document.getElementById("openImportBtn").addEventListener("click", () => {
+        const appendSelect = document.getElementById("appendDeckSelect");
+        const editableDecks = customDecks;
+        appendSelect.innerHTML = editableDecks.length > 0
+          ? editableDecks.map((d) => `<option value="${d.id}">${escapeHtml(d.name)} (${d.words.length}词)</option>`).join("")
+          : `<option value="">（暂无自定义词库，请先新建）</option>`;
+        updateImportPreview();
+        openModal("importModal");
+      });
+
+      document.querySelectorAll("#importModeControl .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#importModeControl .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          importMode = btn.dataset.value;
+          document.getElementById("newDeckNameGroup").style.display = importMode === "new" ? "block" : "none";
+          document.getElementById("appendDeckGroup").style.display = importMode === "append" ? "block" : "none";
+        });
+      });
+
+      document.getElementById("importTextarea").addEventListener("input", updateImportPreview);
+
+      const dropzone = document.getElementById("fileDropzone");
+      const fileInput = document.getElementById("importFileInput");
+      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        const file = e.dataTransfer.files[0];
+        if (file) handleImportFile(file);
+      });
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files[0]) handleImportFile(fileInput.files[0]);
+      });
+
+      function handleImportFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById("importTextarea").value = reader.result || "";
+          const nameInput = document.getElementById("importDeckName");
+          if (!nameInput.value.trim()) {
+            nameInput.value = file.name.replace(/\.(txt|csv|json|md|markdown)$/i, "");
+          }
+          updateImportPreview();
+          showToast(`已读取文件：${file.name}`);
+        };
+        reader.readAsText(file, "UTF-8");
+      }
+
+      document.getElementById("confirmImportBtn").addEventListener("click", () => {
+        if (parsedImportWords.length === 0) {
+          showToast("请先输入或上传至少一个有效单词");
+          return;
+        }
+        if (importMode === "new") {
+          const name = document.getElementById("importDeckName").value.trim() || `自定义词库 ${customDecks.length + 1}`;
+          const newDeck = {
+            id: "custom-" + Date.now(),
+            name,
+            builtin: false,
+            words: parsedImportWords
+          };
+          customDecks.push(newDeck);
+          selectedDeckId = newDeck.id;
+          saveCustomDecks();
+          showToast(`成功新建词库「${name}」（${parsedImportWords.length} 词）`);
+        } else {
+          const targetId = document.getElementById("appendDeckSelect").value;
+          const target = customDecks.find((d) => d.id === targetId);
+          if (!target) {
+            showToast("请先新建一个自定义词库");
+            return;
+          }
+          target.words.push(...parsedImportWords);
+          selectedDeckId = target.id;
+          saveCustomDecks();
+          showToast(`已追加 ${parsedImportWords.length} 词到「${target.name}」`);
+        }
+
+        document.getElementById("importTextarea").value = "";
+        document.getElementById("importDeckName").value = "";
+        fileInput.value = "";
+        closeModal("importModal");
+        renderHome();
+      });
+
+      // Browse modal events
+      document.getElementById("openBrowseBtn").addEventListener("click", () => {
+        document.getElementById("browseSearchInput").value = "";
+        renderBrowseTable("");
+        openModal("browseModal");
+      });
+      document.getElementById("browseSearchInput").addEventListener("input", (e) => {
+        renderBrowseTable(e.target.value);
+      });
+      document.getElementById("exportDeckTxtBtn").addEventListener("click", () => {
+        const deck = getDeckById(selectedDeckId);
+        if (!deck) return;
+        const text = deck.words.map((w) => `${w.word}\t${w.phonetic || ""}\t${w.meaning}`).join("\n");
+        downloadText(`${deck.name}.txt`, text);
+        showToast("已导出词库");
+      });
+
+      // Mistake Memory View logic
+      function getSortedMistakes(onlyStatus = "all") {
+        let list = getMistakeList();
+        if (onlyStatus === "unknown" || onlyStatus === "vague") {
+          list = list.filter((m) => m.lastStatus === onlyStatus);
+        }
+        if (mistakeSettings.order === "priority") {
+          list.sort((a, b) => {
+            if (a.lastStatus !== b.lastStatus) return a.lastStatus === "unknown" ? -1 : 1;
+            if ((b.wrongCount || 1) !== (a.wrongCount || 1)) return (b.wrongCount || 1) - (a.wrongCount || 1);
+            return (b.updatedAt || 0) - (a.updatedAt || 0);
+          });
+        } else if (mistakeSettings.order === "recent") {
+          list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        }
+        return list;
+      }
+
+      function renderMistakeView() {
+        updateMistakeBadges();
+        const all = getMistakeList();
+        const unknownList = all.filter((m) => m.lastStatus === "unknown");
+        const vagueList = all.filter((m) => m.lastStatus === "vague");
+
+        document.getElementById("mistakeStatTotal").textContent = all.length;
+        document.getElementById("mistakeStatUnknown").textContent = unknownList.length;
+        document.getElementById("mistakeStatVague").textContent = vagueList.length;
+
+        document.getElementById("mCntAll").textContent = all.length;
+        document.getElementById("mCntUnknown").textContent = unknownList.length;
+        document.getElementById("mCntVague").textContent = vagueList.length;
+
+        document.querySelectorAll("#mistakeOrderControl .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.value === mistakeSettings.order);
+        });
+        document.querySelectorAll("#mistakeRuleControl .seg-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.value) === mistakeSettings.removeAfter);
+        });
+        document.querySelectorAll("#mistakeFilterTabs .tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.filter === mistakeFilter);
+        });
+
+        const startBtn = document.getElementById("startMistakeStudyBtn");
+        const startUnknownBtn = document.getElementById("startUnknownOnlyBtn");
+        startBtn.disabled = all.length === 0;
+        startBtn.textContent = all.length > 0 ? `🔥 开始错词记忆 (${all.length} 词)` : "🔥 暂无错词";
+        startUnknownBtn.disabled = unknownList.length === 0;
+        startUnknownBtn.textContent = `仅复习「不认识」(${unknownList.length} 词)`;
+
+        const query = (document.getElementById("mistakeSearchInput").value || "").trim().toLowerCase();
+        let filtered = getSortedMistakes(mistakeFilter);
+        if (query) {
+          filtered = filtered.filter((m) =>
+            m.word.toLowerCase().includes(query) || (m.meaning || "").toLowerCase().includes(query)
+          );
+        }
+
+        const tableEl = document.getElementById("mistakeTable");
+        const emptyEl = document.getElementById("mistakeEmpty");
+        const tbody = document.getElementById("mistakeTableBody");
+
+        if (filtered.length === 0) {
+          tableEl.style.display = "none";
+          emptyEl.style.display = "block";
+          emptyEl.textContent = all.length === 0
+            ? "错词本还是空的！背诵时标记「不认识」或「不熟悉」的单词会自动收录到这里。"
+            : "当前筛选条件下没有匹配的错词";
+          return;
+        }
+
+        tableEl.style.display = "table";
+        emptyEl.style.display = "none";
+
+        tbody.innerHTML = filtered.map((item) => {
+          const isUnknown = item.lastStatus === "unknown";
+          const streakHtml = mistakeSettings.removeAfter === 2 && (item.streak || 0) > 0
+            ? `<span class="streak-tag">连对 ${item.streak}/2</span>`
+            : "";
+          return `
+            <tr>
+              <td>
+                <div class="td-word">
+                  <button class="speak-btn" style="width:28px;height:28px;font-size:13px;" data-speak="${escapeHtml(item.word)}" title="发音">🔊</button>
+                  <span>${escapeHtml(item.word)}</span>
+                  ${item.phonetic ? `<span class="td-phonetic">${escapeHtml(item.phonetic)}</span>` : ""}
+                </div>
+              </td>
+              <td>${escapeHtml(item.meaning)}</td>
+              <td>
+                <span class="status-tag ${isUnknown ? "unknown" : "vague"}">${isUnknown ? "✕ 不认识" : "△ 不熟悉"}</span>
+                <span class="mistake-count-tag">错 ${item.wrongCount || 1} 次</span>
+                ${streakHtml}
+              </td>
+              <td>
+                <button class="btn btn-sm" data-remove-mistake="${escapeHtml(item.word)}" title="标记已掌握并移出错词本">✓ 移出</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("[data-speak]").forEach((btn) => {
+          btn.addEventListener("click", () => speakWord(btn.dataset.speak));
+        });
+        tbody.querySelectorAll("[data-remove-mistake]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const w = btn.dataset.removeMistake;
+            delete mistakes[mistakeKey(w)];
+            saveMistakes();
+            renderMistakeView();
+            showToast(`已将「${w}」移出错词记忆本`);
+          });
+        });
+      }
+
+      function startMistakeStudy(onlyStatus = "all") {
+        const list = getSortedMistakes(onlyStatus);
+        if (list.length === 0) {
+          showToast("当前没有可复习的错词");
+          return;
+        }
+        const label = onlyStatus === "unknown" ? "错词记忆 · 仅不认识" : "🔥 错词记忆";
+        startSession(list, label, "mistake-memory", {
+          isMistakeMode: true,
+          shuffle: mistakeSettings.order === "shuffle"
+        });
+      }
+
+      document.getElementById("openMistakeViewBtn").addEventListener("click", () => switchView("mistakes"));
+      document.getElementById("homeManageMistakeBtn").addEventListener("click", () => switchView("mistakes"));
+      document.getElementById("homeQuickMistakeStudyBtn").addEventListener("click", () => startMistakeStudy("all"));
+      document.getElementById("backHomeFromMistakeBtn").addEventListener("click", () => switchView("home"));
+      document.getElementById("startMistakeStudyBtn").addEventListener("click", () => startMistakeStudy("all"));
+      document.getElementById("startUnknownOnlyBtn").addEventListener("click", () => startMistakeStudy("unknown"));
+
+      document.querySelectorAll("#mistakeOrderControl .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mistakeSettings.order = btn.dataset.value;
+          saveMistakeSettings();
+          renderMistakeView();
+        });
+      });
+
+      document.querySelectorAll("#mistakeRuleControl .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mistakeSettings.removeAfter = Number(btn.dataset.value) === 2 ? 2 : 1;
+          saveMistakeSettings();
+          renderMistakeView();
+        });
+      });
+
+      document.querySelectorAll("#mistakeFilterTabs .tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mistakeFilter = btn.dataset.filter;
+          renderMistakeView();
+        });
+      });
+
+      document.getElementById("mistakeSearchInput").addEventListener("input", renderMistakeView);
+
+      document.getElementById("exportMistakeTxtBtn").addEventListener("click", () => {
+        const list = getSortedMistakes("all");
+        if (list.length === 0) {
+          showToast("错词本为空，暂无可导出内容");
+          return;
+        }
+        const text = list.map((w) => `${w.word}\t${w.phonetic || ""}\t${w.meaning}\t[${w.lastStatus === "unknown" ? "不认识" : "不熟悉"} · 错${w.wrongCount || 1}次]`).join("\n");
+        downloadText(`错词记忆本_${new Date().toISOString().slice(0, 10)}.txt`, text);
+        showToast(`已导出 ${list.length} 个错词`);
+      });
+
+      document.getElementById("clearMistakesBtn").addEventListener("click", () => {
+        const count = getMistakeList().length;
+        if (count === 0) {
+          showToast("错词本已经是空的");
+          return;
+        }
+        if (confirm(`确定要清空错词记忆本中的全部 ${count} 个单词吗？此操作不可撤销。`)) {
+          mistakes = {};
+          saveMistakes();
+          renderMistakeView();
+          showToast("已清空错词记忆本");
+        }
+      });
+
+      // Cloud Sync (GitHub Gist)
+      function loadCloudConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CLOUD_CONFIG);
+          const cfg = raw ? JSON.parse(raw) : {};
+          const params = new URLSearchParams(window.location.search);
+          const urlGist = (params.get("gist") || "").trim();
+          return {
+            gistId: urlGist || cfg.gistId || DEFAULT_SHARED_GIST_ID || "",
+            token: cfg.token || "",
+            lastSync: cfg.lastSync || ""
+          };
+        } catch {
+          return { gistId: DEFAULT_SHARED_GIST_ID || "", token: "", lastSync: "" };
+        }
+      }
+
+      function saveCloudConfig() {
+        try {
+          localStorage.setItem(STORAGE_CLOUD_CONFIG, JSON.stringify(cloudConfig));
+        } catch {}
+      }
+
+      function loadCloudDecks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CLOUD_DECKS);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCloudDecks() {
+        try {
+          localStorage.setItem(STORAGE_CLOUD_DECKS, JSON.stringify(cloudDecks));
+        } catch {}
+      }
+
+      function getCloudShareUrl() {
+        if (!cloudConfig.gistId) return "";
+        const base = window.location.origin + window.location.pathname;
+        return `${base}?gist=${encodeURIComponent(cloudConfig.gistId)}`;
+      }
+
+      function updateCloudUI() {
+        const btn = document.getElementById("openCloudSyncBtn");
+        if (btn) {
+          btn.textContent = cloudConfig.gistId ? `☁️ 云端词库 (${cloudDecks.length})` : "☁️ 云端词库";
+        }
+        const statusBox = document.getElementById("cloudStatusBox");
+        if (statusBox) {
+          if (cloudConfig.gistId) {
+            statusBox.innerHTML = `已绑定云端 Gist：<code>${escapeHtml(cloudConfig.gistId)}</code><br>当前已同步 <strong>${cloudDecks.length}</strong> 个云端词库${cloudConfig.lastSync ? ` · 上次同步：${escapeHtml(cloudConfig.lastSync)}` : ""}`;
+          } else {
+            statusBox.textContent = "尚未绑定云端词库。绑定后，在任意设备导入的词库可一键同步到 iPad 和其他人的网页中。";
+          }
+        }
+        const gistInput = document.getElementById("cloudGistIdInput");
+        if (gistInput && document.activeElement !== gistInput) gistInput.value = cloudConfig.gistId || "";
+        const tokenInput = document.getElementById("cloudTokenInput");
+        if (tokenInput && document.activeElement !== tokenInput) tokenInput.value = cloudConfig.token || "";
+
+        const shareGroup = document.getElementById("shareLinkGroup");
+        const shareInput = document.getElementById("cloudShareUrlInput");
+        if (shareGroup && shareInput) {
+          if (cloudConfig.gistId && window.location.protocol !== "file:") {
+            shareGroup.style.display = "block";
+            shareInput.value = getCloudShareUrl();
+          } else {
+            shareGroup.style.display = "none";
+          }
+        }
+      }
+
+      async function pullCloudDecks(silent = false) {
+        const gid = (cloudConfig.gistId || "").trim();
+        if (!gid) {
+          if (!silent) showToast("请先输入云端词库 Gist ID");
+          return;
+        }
+        try {
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gid)}`, {
+            headers: { Accept: "application/vnd.github+json" }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const file = data.files && (data.files["wordbooks.json"] || Object.values(data.files)[0]);
+          if (!file || !file.content) throw new Error("Gist 中未找到词库文件");
+          const parsed = JSON.parse(file.content);
+          const decks = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.decks) ? parsed.decks : []);
+          cloudDecks = decks.map((d) => ({ ...d, builtin: false, cloud: true }));
+          cloudConfig.gistId = gid;
+          cloudConfig.lastSync = new Date().toLocaleTimeString();
+          saveCloudDecks();
+          saveCloudConfig();
+          updateCloudUI();
+          renderHome();
+          if (!silent) showToast(`已同步 ${cloudDecks.length} 个云端词库`);
+        } catch (err) {
+          if (!silent) showToast(`拉取云端词库失败：${err.message}`);
+        }
+      }
+
+      async function pushCloudDecks(createNew = false) {
+        const token = (document.getElementById("cloudTokenInput").value || "").trim();
+        if (!token) {
+          showToast("请先填写 GitHub Token（需勾选 gist 权限）");
+          return;
+        }
+        cloudConfig.token = token;
+        saveCloudConfig();
+
+        // Merge customDecks + cloudDecks (customDecks override same id)
+        const map = new Map();
+        cloudDecks.forEach((d) => map.set(d.id, { ...d, cloud: true, builtin: false }));
+        customDecks.forEach((d) => map.set(d.id, { ...d, cloud: true, builtin: false }));
+        const merged = Array.from(map.values());
+
+        if (merged.length === 0) {
+          showToast("你还没有导入任何自定义词库，请先导入单词再上传");
+          return;
+        }
+
+        const payload = {
+          description: "3500词 · 共享云端词库",
+          public: true,
+          files: {
+            "wordbooks.json": {
+              content: JSON.stringify({ updatedAt: new Date().toISOString(), decks: merged }, null, 2)
+            }
+          }
+        };
+
+        try {
+          const isCreate = createNew || !cloudConfig.gistId;
+          const url = isCreate
+            ? "https://api.github.com/gists"
+            : `https://api.github.com/gists/${encodeURIComponent(cloudConfig.gistId)}`;
+          const res = await fetch(url, {
+            method: isCreate ? "POST" : "PATCH",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.message || `HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          cloudConfig.gistId = data.id;
+          cloudConfig.lastSync = new Date().toLocaleTimeString();
+          cloudDecks = merged;
+          saveCloudDecks();
+          saveCloudConfig();
+          updateCloudUI();
+          renderHome();
+          showToast(`成功同步 ${merged.length} 个词库到云端！`);
+        } catch (err) {
+          showToast(`上传失败：${err.message}`);
+        }
+      }
+
+      document.getElementById("openCloudSyncBtn").addEventListener("click", () => {
+        updateCloudUI();
+        openModal("cloudModal");
+      });
+
+      document.getElementById("pullCloudBtn").addEventListener("click", () => {
+        cloudConfig.gistId = (document.getElementById("cloudGistIdInput").value || "").trim();
+        saveCloudConfig();
+        pullCloudDecks(false);
+      });
+
+      document.getElementById("pushCloudBtn").addEventListener("click", () => pushCloudDecks(false));
+      document.getElementById("createCloudGistBtn").addEventListener("click", () => pushCloudDecks(true));
+
+      document.getElementById("copyShareUrlBtn").addEventListener("click", async () => {
+        const url = getCloudShareUrl();
+        if (!url) return;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("已复制专属互通链接，可发给 iPad 或朋友");
+        } catch {
+          showToast("请手动全选复制上方链接");
+        }
+      });
+
+      // Init
+      renderHome();
+      updateCloudUI();
+      if (cloudConfig.gistId) {
+        pullCloudDecks(true);
+      }
+    })();
+  </script>
+</body>
+</html>
